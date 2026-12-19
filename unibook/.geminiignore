@@ -1,0 +1,5 @@
+# File esclusi dagli strumenti di Gemini CLI (RS-06, RS-12.3)
+.env
+.env.*
+!.env.example
+data/

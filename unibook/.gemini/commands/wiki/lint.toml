@@ -1,0 +1,16 @@
+description = "Controllo di salute della wiki (non modifica nulla)"
+prompt = """
+Sei il manutentore della wiki di UniBook. Esegui un controllo di salute, senza modificare nessun file.
+
+1. Leggi wiki/SCHEMA.md, wiki/index.md e tutte le pagine in wiki/.
+2. Confronta la wiki con le fonti in docs/raw/.
+3. Riporta una tabella per ciascuna di queste categorie (scrivi "nessuno" se vuota):
+   - Contraddizioni aperte: pagina, cosa dicono le fonti in conflitto, fonti
+   - Affermazioni superate da una fonte più recente
+   - Affermazioni senza fonte
+   - Pagine orfane (che nessuna pagina e nessuna voce dell'indice collega)
+   - Link [[...]] verso pagine inesistenti e voci dell'indice senza pagina
+   - Codici RF, RS o ADR presenti in docs/raw/ senza una pagina o una citazione nella wiki
+   - Dati personali o segreti presenti nella wiki
+4. Chiudi con le 3 azioni più urgenti, indicando quali richiedono una decisione di una persona.
+"""
