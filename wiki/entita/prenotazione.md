@@ -1,0 +1,24 @@
+Entità centrale del dominio UniBook che rappresenta l'assegnazione di un posto in un'aula, in una data e fascia oraria, a uno studente.
+Questa pagina raccoglie lo stato e le transizioni introdotte da RF-022 e decise in ADR-002 in relazione al ciclo di vita della prenotazione.
+
+## Stati e transizioni
+- La prenotazione in stato `CONFERMATA` è l'unico stato in cui la cancellazione da parte dello studente proprietario è ammessa (`RF-022`) (fonte: raw/RF-022.md, Termini definiti).
+- A seguito della cancellazione andata a buon fine, la prenotazione passa nello stato `ANNULLATA_DA_STUDENTE` (`RF-022`) (fonte: raw/RF-022.md, RF-022 e Termini definiti).
+- Secondo `ADR-002`, lo stato `ANNULLATA_DA_STUDENTE` viene aggiunto al diagramma degli stati (§5.2) come stato finale irreversibile, con una sola transizione in ingresso `CONFERMATA → ANNULLATA_DA_STUDENTE` e nessuna transizione in uscita (fonte: raw/adr/ADR-002-cancellazione-studente.md, Decisione 1).
+- Non sono ammesse transizioni di cancellazione da stati diversi da `CONFERMATA` (`PRESENTE`, `NO_SHOW`, `ANNULLATA_DA_SISTEMA`, `CONCLUSA`) né da una prenotazione già `ANNULLATA_DA_STUDENTE`: la richiesta risponde `409 STATO_NON_VALIDO` e lo stato non cambia (`RF-022`, `ADR-002`) (fonte: raw/RF-022.md, Ordine di precedenza dei controlli ed eccezioni e Criteri di accettazione; raw/adr/ADR-002-cancellazione-studente.md, Decisione 1).
+- Lo stato `ANNULLATA_DA_STUDENTE` non viene eliminato fisicamente dal database, così da mantenere lo storico degli ultimi 30 giorni (`RF-014`) e distinguere la scelta volontaria dello studente da `ANNULLATA_DA_SISTEMA` (`RF-005`) (fonte: raw/adr/ADR-002-cancellazione-studente.md, Decisione 1 e Conseguenze).
+
+## Effetti dello stato `ANNULLATA_DA_STUDENTE`
+- Non occupa più un posto in aula: la disponibilità aumenta e il posto torna prenotabile (`RF-002`, `RF-010`) (fonte: raw/RF-022.md, Effetti sulle regole collegate; raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 1).
+- Non conta come prenotazione attiva (`RF-012`) né blocca una nuova prenotazione nella stessa data e fascia oraria (`RF-011`) (fonte: raw/RF-022.md, Effetti sulle regole collegate).
+- Una chiusura straordinaria successiva (`RF-005`) non sovrascrive lo stato `ANNULLATA_DA_STUDENTE` in `ANNULLATA_DA_SISTEMA` (fonte: raw/RF-022.md, Effetti sulle regole collegate).
+- Al minuto `-60`, se la prenotazione è già `ANNULLATA_DA_STUDENTE`, il promemoria (`RF-017`) non viene inviato (fonte: raw/RF-022.md, Effetti sulle regole collegate).
+- Non conta come no-show ai fini della penalità (`RF-021`) (fonte: raw/RF-022.md, RF-022 e Effetti sulle regole collegate).
+
+## Note di allineamento documentale e applicativo
+- Lo stato `ANNULLATA_DA_STUDENTE` non è ancora riportato in `docs/raw/analisi-funzionale-v2.md` §5.1–§5.2: `ADR-002` prevede che l'aggiornamento venga proposto tramite bozza in `docs/proposte/` e poi approvato in `docs/raw/` (fonte: raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 1).
+- A livello implementativo `ADR-002` prevede l'aggiornamento del vincolo `CHECK (stato IN (...))` in `src/db/schema.sql` e del tipo `StatoPrenotazione` in `src/domain/regole.ts`, senza includere `ANNULLATA_DA_STUDENTE` in `STATI_CHE_OCCUPANO` (fonte: raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 1).
+
+## Pagine correlate
+- [[cancellazione-prenotazione]]
+- [[adr-002-cancellazione-studente]]
