@@ -11,6 +11,7 @@ export type TipoEventoAudit =
   | "AULA_MODIFICATA"
   | "CHIUSURA_REGISTRATA"
   | "CHECKIN_BLOCCATO"
+  | "PRENOTAZIONE_ANNULLATA"
   | "AUDIT_CONSULTATO";
 
 export function pseudonimo(ssoSubject: string): string {

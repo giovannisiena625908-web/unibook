@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS prenotazioni (
   data                 TEXT NOT NULL,
   fascia               TEXT NOT NULL,
   stato                TEXT NOT NULL CHECK (stato IN
-                         ('CONFERMATA', 'PRESENTE', 'NO_SHOW', 'ANNULLATA_DA_SISTEMA', 'CONCLUSA')),
+                         ('CONFERMATA', 'PRESENTE', 'NO_SHOW', 'ANNULLATA_DA_SISTEMA', 'ANNULLATA_DA_STUDENTE', 'CONCLUSA')),
   promemoria_inviato   INTEGER NOT NULL DEFAULT 0,
   creata_il            TEXT NOT NULL
 );

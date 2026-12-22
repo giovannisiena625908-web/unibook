@@ -33,6 +33,9 @@ export const CHECKIN_BLOCCO_MINUTI = 10;
 /** RF-017 – Anticipo del promemoria, in minuti. */
 export const PROMEMORIA_MINUTI_PRIMA = 60;
 
+/** RF-022 – Anticipo minimo per la cancellazione da parte dello studente, in minuti. */
+export const ANTICIPO_CANCELLAZIONE_MINUTI = 60;
+
 /** RF-004 – Limiti della capienza di un'aula. */
 export const CAPIENZA_MIN = 1;
 export const CAPIENZA_MAX = 200;

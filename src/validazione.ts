@@ -64,6 +64,7 @@ export const schemaQueryAudit = z.object({
 
 export const idAula = z.coerce.number().int().positive();
 export const idPrenotazione = z.uuid();
+export const schemaVuoto = z.strictObject({});
 
 /** Valida `input` con `schema`; in caso di errore risponde 400 INPUT_NON_VALIDO con i campi errati. */
 export function valida<T>(schema: z.ZodType<T>, input: unknown): T {

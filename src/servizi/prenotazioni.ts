@@ -1,11 +1,13 @@
-// Prenotazioni (RF-010…RF-014, RF-018).
+// Prenotazioni (RF-010…RF-014, RF-018, RF-022).
 
 import { randomUUID } from "node:crypto";
-import { MAX_PRENOTAZIONI_ATTIVE, STORICO_GIORNI } from "../config";
+import { registraAudit } from "../audit";
+import { ANTICIPO_CANCELLAZIONE_MINUTI, MAX_PRENOTAZIONI_ATTIVE, STORICO_GIORNI } from "../config";
 import type { Contesto, Utente } from "../contesto";
 import { inTransazione } from "../db/connessione";
 import {
   eAttiva,
+  eInTempoPerCancellazione,
   fasciaSovrappostaAChiusura,
   STATI_CHE_OCCUPANO,
   verificaFasciaEGiorno,
@@ -114,4 +116,69 @@ export function miePrenotazioni(ctx: Contesto, utente: Utente): VistaPrenotazion
     )
     .all(utente.id, aggiungiGiorni(oggi, -STORICO_GIORNI)) as Parameters<typeof vista>[0][];
   return righe.map(vista);
+}
+
+export const prenotazioneNonTrovata = () =>
+  new ErroreApplicativo(404, "PRENOTAZIONE_NON_TROVATA", "La prenotazione non esiste.");
+
+/** RF-022 – Cancellazione della prenotazione da parte dello studente proprietario (ADR-001, ADR-002). */
+export function annullaPrenotazione(
+  ctx: Contesto,
+  utente: Utente,
+  prenotazioneId: string,
+  correlazione: string,
+): VistaPrenotazione {
+  const adesso = oraLocale(ctx.orologio.adesso());
+
+  const esito = inTransazione(
+    ctx.db,
+    (): { tipo: "OK"; prenotazione: VistaPrenotazione } | { tipo: "NON_TROVATA" } | { tipo: "ALTRUI" } => {
+      const prenotazione = ctx.db
+        .prepare("SELECT id, studente_id, data, fascia, stato FROM prenotazioni WHERE id = ?")
+        .get(prenotazioneId) as
+        | { id: string; studente_id: number; data: string; fascia: string; stato: string }
+        | undefined;
+
+      if (!prenotazione) return { tipo: "NON_TROVATA" };
+      if (prenotazione.studente_id !== utente.id) return { tipo: "ALTRUI" };
+
+      if (prenotazione.stato !== "CONFERMATA") {
+        throw new ErroreApplicativo(409, "STATO_NON_VALIDO", "La prenotazione non può essere annullata in questo stato.");
+      }
+      if (!eInTempoPerCancellazione(adesso, prenotazione)) {
+        throw new ErroreApplicativo(
+          409,
+          "CANCELLAZIONE_TARDIVA",
+          `La prenotazione può essere annullata fino a ${ANTICIPO_CANCELLAZIONE_MINUTI} minuti prima dell'inizio della fascia.`,
+        );
+      }
+
+      ctx.db
+        .prepare("UPDATE prenotazioni SET stato = 'ANNULLATA_DA_STUDENTE' WHERE id = ? AND studente_id = ? AND stato = 'CONFERMATA'")
+        .run(prenotazioneId, utente.id);
+      registraAudit(ctx.db, {
+        tipo: "PRENOTAZIONE_ANNULLATA",
+        ssoSubject: utente.ssoSubject,
+        esito: "OK",
+        correlazione,
+        dettaglio: { prenotazioneId },
+      });
+      return { tipo: "OK", prenotazione: trovaPrenotazione(ctx, prenotazioneId)! };
+    },
+  );
+
+  if (esito.tipo === "ALTRUI") {
+    registraAudit(ctx.db, {
+      tipo: "RISORSA_ALTRUI_RICHIESTA",
+      ssoSubject: utente.ssoSubject,
+      esito: "NEGATO",
+      correlazione,
+      dettaglio: { prenotazioneId },
+    });
+    throw prenotazioneNonTrovata();
+  }
+  if (esito.tipo === "NON_TROVATA") {
+    throw prenotazioneNonTrovata();
+  }
+  return esito.prenotazione;
 }

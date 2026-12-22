@@ -6,7 +6,7 @@ import type { Contesto } from "./contesto";
 import { ErroreApplicativo } from "./errori";
 import { creaAula, disponibilita, elencoAuleAttive, modificaAula, registraChiusura, trovaAula } from "./servizi/aule";
 import { codiceDelGiorno, eseguiCheckin } from "./servizi/checkin";
-import { creaPrenotazione, miePrenotazioni } from "./servizi/prenotazioni";
+import { annullaPrenotazione, creaPrenotazione, miePrenotazioni, prenotazioneNonTrovata } from "./servizi/prenotazioni";
 import { consultaAudit, occupazioneGiornaliera } from "./servizi/report";
 import {
   idAula,
@@ -19,6 +19,7 @@ import {
   schemaQueryAudit,
   schemaQueryData,
   schemaQueryOccupazione,
+  schemaVuoto,
   valida,
 } from "./validazione";
 
@@ -81,6 +82,14 @@ export function rotte(ctx: Contesto): Router {
     if (!id.success) throw new ErroreApplicativo(404, "PRENOTAZIONE_NON_TROVATA", "La prenotazione non esiste.");
     const { codice } = valida(schemaCheckin, req.body);
     res.json(eseguiCheckin(ctx, utenteCorrente(res), id.data, codice, res.locals.correlazione));
+  });
+
+  r.delete("/prenotazioni/:id", studente, (req, res) => {
+    const id = idPrenotazione.safeParse(req.params.id);
+    if (!id.success) throw prenotazioneNonTrovata();
+    valida(schemaVuoto, req.query);
+    if (req.body !== undefined) valida(schemaVuoto, req.body);
+    res.json(annullaPrenotazione(ctx, utenteCorrente(res), id.data, res.locals.correlazione));
   });
 
   // ---- Bibliotecari e amministrazione (RF-019, RF-020) ----

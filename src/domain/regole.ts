@@ -2,6 +2,7 @@
 // Ogni funzione cita il requisito che implementa.
 
 import {
+  ANTICIPO_CANCELLAZIONE_MINUTI,
   CHECKIN_APERTURA_MINUTI_PRIMA,
   CHECKIN_TOLLERANZA_MINUTI,
   DURATA_FASCIA_MINUTI,
@@ -21,7 +22,13 @@ import {
   type OraLocale,
 } from "../tempo";
 
-export type StatoPrenotazione = "CONFERMATA" | "PRESENTE" | "NO_SHOW" | "ANNULLATA_DA_SISTEMA" | "CONCLUSA";
+export type StatoPrenotazione =
+  | "CONFERMATA"
+  | "PRESENTE"
+  | "NO_SHOW"
+  | "ANNULLATA_DA_SISTEMA"
+  | "ANNULLATA_DA_STUDENTE"
+  | "CONCLUSA";
 
 /** Stati che occupano un posto in aula (RF-010, RF-016: un NO_SHOW libera il posto). */
 export const STATI_CHE_OCCUPANO: StatoPrenotazione[] = ["CONFERMATA", "PRESENTE"];
@@ -82,6 +89,11 @@ export function eConclusa(adesso: OraLocale, p: { stato: string; data: string; f
 export function eTempoDiPromemoria(adesso: OraLocale, p: { data: string; fascia: string }): boolean {
   const mancano = inizioFascia(p.data, p.fascia) - minutiAssolutiDi(adesso);
   return mancano > 0 && mancano <= PROMEMORIA_MINUTI_PRIMA;
+}
+
+/** RF-022 – La cancellazione è ammessa fino a 60 minuti prima dell'inizio della fascia (granularità al minuto). */
+export function eInTempoPerCancellazione(adesso: OraLocale, p: { data: string; fascia: string }): boolean {
+  return inizioFascia(p.data, p.fascia) - minutiAssolutiDi(adesso) >= ANTICIPO_CANCELLAZIONE_MINUTI;
 }
 
 /** RF-005 – La fascia si sovrappone all'intervallo di chiusura [dal, al)? */
