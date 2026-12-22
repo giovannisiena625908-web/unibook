@@ -46,3 +46,6 @@ export const LIMITE_RICHIESTE_MINUTO = 60;
 
 /** RF-016 – Intervallo del processo pianificato, in minuti. */
 export const INTERVALLO_PROCESSI_MINUTI = 5;
+
+/** RF-025, RS-07.4 – Soglia minima di studenti distinti per esporre le metriche nel report mensile. */
+export const SOGLIA_MINIMA_REPORT = 5;

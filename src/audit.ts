@@ -12,7 +12,8 @@ export type TipoEventoAudit =
   | "CHIUSURA_REGISTRATA"
   | "CHECKIN_BLOCCATO"
   | "PRENOTAZIONE_ANNULLATA"
-  | "AUDIT_CONSULTATO";
+  | "AUDIT_CONSULTATO"
+  | "REPORT_MENSILE_GENERATO";
 
 export function pseudonimo(ssoSubject: string): string {
   return createHash("sha256").update(ssoSubject).digest("hex").slice(0, 16);

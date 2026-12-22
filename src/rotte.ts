@@ -7,7 +7,8 @@ import { ErroreApplicativo } from "./errori";
 import { creaAula, disponibilita, elencoAuleAttive, modificaAula, registraChiusura, trovaAula } from "./servizi/aule";
 import { codiceDelGiorno, eseguiCheckin } from "./servizi/checkin";
 import { annullaPrenotazione, creaPrenotazione, miePrenotazioni, prenotazioneNonTrovata } from "./servizi/prenotazioni";
-import { consultaAudit, occupazioneGiornaliera } from "./servizi/report";
+import { periodoIso, serializzaReportMensileCsv } from "./domain/report-mensile";
+import { consultaAudit, occupazioneGiornaliera, reportMensile } from "./servizi/report";
 import {
   idAula,
   idPrenotazione,
@@ -19,6 +20,7 @@ import {
   schemaQueryAudit,
   schemaQueryData,
   schemaQueryOccupazione,
+  schemaQueryReportMensile,
   schemaVuoto,
   valida,
 } from "./validazione";
@@ -92,10 +94,23 @@ export function rotte(ctx: Contesto): Router {
     res.json(annullaPrenotazione(ctx, utenteCorrente(res), id.data, res.locals.correlazione));
   });
 
-  // ---- Bibliotecari e amministrazione (RF-019, RF-020) ----
+  // ---- Bibliotecari e amministrazione (RF-019, RF-020, RF-025) ----
   r.get("/occupazione", bibliotecario, (req, res) => {
     const { sede, data } = valida(schemaQueryOccupazione, req.query);
     res.json(occupazioneGiornaliera(ctx, sede, data));
+  });
+
+  r.get("/report/mensile", bibliotecario, (req, res) => {
+    const filtri = valida(schemaQueryReportMensile, req.query);
+    const report = reportMensile(ctx, utenteCorrente(res), filtri, res.locals.correlazione);
+    if (filtri.format === "csv") {
+      const nomeFile = `report-mensile-${periodoIso(filtri.anno, filtri.mese)}.csv`;
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="${nomeFile}"`);
+      res.send(serializzaReportMensileCsv(report.righe));
+      return;
+    }
+    res.json(report);
   });
 
   r.get("/audit", admin, (req, res) => {

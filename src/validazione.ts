@@ -61,6 +61,18 @@ export const schemaQueryAudit = z.object({
   al: data.optional(),
   tipo: z.string().regex(/^[A-Z_]{1,40}$/).optional(),
 });
+export const schemaQueryReportMensile = z.strictObject({
+  anno: z
+    .string()
+    .regex(/^\d{4}$/)
+    .transform(Number)
+    .refine((a) => a >= 1970 && a <= 9999),
+  mese: z
+    .string()
+    .regex(/^(0[1-9]|1[0-2])$/)
+    .transform(Number),
+  format: z.enum(["json", "csv"]).default("json"),
+});
 
 export const idAula = z.coerce.number().int().positive();
 export const idPrenotazione = z.uuid();
