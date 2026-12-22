@@ -14,6 +14,8 @@ Questa pagina raccoglie lo stato e le transizioni introdotte da RF-022 e decise 
 - Una chiusura straordinaria successiva (`RF-005`) non sovrascrive lo stato `ANNULLATA_DA_STUDENTE` in `ANNULLATA_DA_SISTEMA` (fonte: raw/RF-022.md, Effetti sulle regole collegate).
 - Al minuto `-60`, se la prenotazione è già `ANNULLATA_DA_STUDENTE`, il promemoria (`RF-017`) non viene inviato (fonte: raw/RF-022.md, Effetti sulle regole collegate).
 - Non conta come no-show ai fini della penalità (`RF-021`) (fonte: raw/RF-022.md, RF-022 e Effetti sulle regole collegate).
+- Nel report mensile aggregato (`RF-025`, `ADR-003`), `ANNULLATA_DA_STUDENTE` è conteggiata separatamente in `annullateDaStudente`, distinta da `ANNULLATA_DA_SISTEMA` (`annullateDaSistema`), ed entrambe sono escluse dal denominatore `concluse + noShow` di `tassoPresenza` e `tassoNoShow` (pur rientrando in `totale` e nel calcolo interno di `studentiDistinti`) (fonte: raw/RF-025.md, Termini definiti; raw/adr/ADR-003-report-mensile.md, Decisione 1).
+- Sempre nel report mensile (`RF-025`, `ADR-003`), `CONCLUSA` e `NO_SHOW` alimentano `concluse`, `noShow` e il denominatore dei tassi; eventuali prenotazioni residue in stati non finali (`CONFERMATA`, `PRESENTE`) non rientrano nel denominatore né nei contatori di stato finale ma contribuiscono a `totale` e `studentiDistinti` (fonte: raw/RF-025.md, Termini definiti; raw/adr/ADR-003-report-mensile.md, Decisione 1).
 
 ## Note di allineamento documentale e applicativo
 - Lo stato `ANNULLATA_DA_STUDENTE` non è ancora riportato in `docs/raw/analisi-funzionale-v2.md` §5.1–§5.2: `ADR-002` prevede che l'aggiornamento venga proposto tramite bozza in `docs/proposte/` e poi approvato in `docs/raw/` (fonte: raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 1).
@@ -22,3 +24,5 @@ Questa pagina raccoglie lo stato e le transizioni introdotte da RF-022 e decise 
 ## Pagine correlate
 - [[cancellazione-prenotazione]]
 - [[adr-002-cancellazione-studente]]
+- [[report-mensile]]
+- [[adr-003-report-mensile]]
