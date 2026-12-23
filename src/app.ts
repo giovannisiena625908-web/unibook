@@ -39,14 +39,17 @@ function gestoreErrori(ctx: Contesto) {
       return;
     }
 
-    // Errore imprevisto: lo registriamo e lo restituiamo al client per facilitare la diagnosi.
+    // Errore imprevisto: i dettagli tecnici restano solo nel log del server (RS-08.1, RS-08.2).
     const errore = err instanceof Error ? err : new Error(String(err));
-    ctx.log.errore("errore_imprevisto", { correlazione: res.locals.correlazione, messaggio: errore.message });
+    ctx.log.errore("errore_imprevisto", {
+      correlazione: res.locals.correlazione,
+      messaggio: errore.message,
+      stack: errore.stack,
+    });
     res.status(500).json({
       codice: "ERRORE_INTERNO",
-      messaggio: errore.message,
+      messaggio: "Si è verificato un errore interno. Riprova più tardi.",
       correlazione: res.locals.correlazione,
-      dettagli: errore.stack,
     });
   };
 }
