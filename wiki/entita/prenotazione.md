@@ -18,11 +18,13 @@ Questa pagina raccoglie lo stato e le transizioni introdotte da RF-022 e decise 
 - Sempre nel report mensile (`RF-025`, `ADR-003`), `CONCLUSA` e `NO_SHOW` alimentano `concluse`, `noShow` e il denominatore dei tassi; eventuali prenotazioni residue in stati non finali (`CONFERMATA`, `PRESENTE`) non rientrano nel denominatore né nei contatori di stato finale ma contribuiscono a `totale` e `studentiDistinti` (fonte: raw/RF-025.md, Termini definiti; raw/adr/ADR-003-report-mensile.md, Decisione 1).
 
 ## Note di allineamento documentale e applicativo
-- Lo stato `ANNULLATA_DA_STUDENTE` non è ancora riportato in `docs/raw/analisi-funzionale-v2.md` §5.1–§5.2: `ADR-002` prevede che l'aggiornamento venga proposto tramite bozza in `docs/proposte/` e poi approvato in `docs/raw/` (fonte: raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 1).
-- A livello implementativo `ADR-002` prevede l'aggiornamento del vincolo `CHECK (stato IN (...))` in `src/db/schema.sql` e del tipo `StatoPrenotazione` in `src/domain/regole.ts`, senza includere `ANNULLATA_DA_STUDENTE` in `STATI_CHE_OCCUPANO` (fonte: raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 1).
+- Lo stato `ANNULLATA_DA_STUDENTE` non è ancora integrato in `docs/raw/analisi-funzionale-v2.md` §5.1–§5.2, ma è predisposto nella bozza di aggiornamento `docs/raw/aggiornamento-analisi-rf022-rf025.md` (marcata `Bozza in attesa di approvazione umana`, `RS-12.3`) con il nuovo diagramma degli stati §5.2 (`CONFERMATA -> ANNULLATA_DA_STUDENTE`, stati finali `NO_SHOW`, `ANNULLATA_DA_SISTEMA`, `ANNULLATA_DA_STUDENTE`, `CONCLUSA`) e la chiusura di `PA-02` (`RF-022`, `ADR-002`) e `PA-03` (`RF-025`, `ADR-003`) in §11 (fonte: raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 1; raw/aggiornamento-analisi-rf022-rf025.md, 1. Modifiche a §5.1 – Entità (Prenotazione), 2. Modifiche a §5.2 – Stati della prenotazione e 5. Modifiche a §11 – Punti aperti).
+- Nessun'altra modifica alle entità `Aula`, `Studente` e `Chiusura`: `id` in `src/db/schema.sql` è già `TEXT PRIMARY KEY` UUID (`RS-03.4`) (fonte: raw/aggiornamento-analisi-rf022-rf025.md, 1. Modifiche a §5.1 – Entità (Prenotazione)).
+- A livello applicativo, l'allineamento previsto da `ADR-002` è verificato nel codice: `src/db/schema.sql` include `'ANNULLATA_DA_STUDENTE'` nel vincolo `CHECK (stato IN (...))`, e `src/domain/regole.ts` include `"ANNULLATA_DA_STUDENTE"` in `StatoPrenotazione` mantenendolo escluso da `STATI_CHE_OCCUPANO` (fonte: raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 1; raw/aggiornamento-analisi-rf022-rf025.md, 2. Modifiche a §5.2 – Stati della prenotazione).
 
 ## Pagine correlate
 - [[cancellazione-prenotazione]]
 - [[adr-002-cancellazione-studente]]
 - [[report-mensile]]
 - [[adr-003-report-mensile]]
+- [[sicurezza-e-codici-errore]]

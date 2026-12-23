@@ -20,6 +20,11 @@ Le decisioni privilegiano coerenza con il perimetro richiesto dal committente, a
 - **Punto 2 – Codice, test e documentazione:** nessuna modifica a `src/notifiche.ts` né chiamata a `ctx.notificatore.invia` nella cancellazione; nei test verificare nessuna notifica in `NotificatoreInMemoria` e mancato promemoria `RF-017`; nessun impatto su §5.2, §8, §6.3 (`RF-018`) e riga `RF-018` in §12 (fonte: raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 2).
 - **Punto 3 – Codice, test e documentazione:** nessuna nuova soglia, tabella o codice di errore; aggiungere `"PRENOTAZIONE_ANNULLATA"` a `TipoEventoAudit` e registrare l'evento tramite `registraAudit` (`src/audit.ts`) con `ssoSubject` pseudonimizzato, esito e correlazione (`RS-09`); restano attivi i limiti globali `RS-10.1` (`LIMITE_RICHIESTE_MINUTO = 60`, `LIMITE_CREAZIONI_PRENOTAZIONE_ORA = 30`). Nei test verificare l'audit senza dati personali e cancellazioni consecutive valide senza blocchi. Eventuali limiti futuri richiederanno un nuovo ADR (fonte: raw/adr/ADR-002-cancellazione-studente.md, Conseguenze Punto 3).
 
+## Stato di recepimento nella bozza di aggiornamento
+- `docs/raw/aggiornamento-analisi-rf022-rf025.md` (`Stato: Bozza in attesa di approvazione umana`, `RS-12.3`) predispone le modifiche a `docs/raw/analisi-funzionale-v2.md` (§5.1, §5.2, §8, §8.1 con `STATO_NON_VALIDO` separato e `CANCELLAZIONE_TARDIVA`, §12) e marca **`PA-02` come `Chiuso (RF-022, ADR-002)`** in §11 (fonte: raw/aggiornamento-analisi-rf022-rf025.md, 1–6).
+- Conferma l'allineamento nel codice (`src/db/schema.sql`, `src/domain/regole.ts`, `src/config.ts`) e traccia la copertura in `tests/cancellazione.test.ts` (26 test) e `tests/sicurezza-ts01.test.ts` (5 test, fix `TS-01` su `RS-03.2` / `RS-09` con `RISORSA_ALTRUI_RICHIESTA`) (fonte: raw/aggiornamento-analisi-rf022-rf025.md, 2. Modifiche a §5.2 – Stati della prenotazione, 3. Modifiche a §8 – Interfacce: API REST e 6. Modifiche a §12 – Tracciabilità).
+
 ## Pagine correlate
 - [[prenotazione]]
 - [[cancellazione-prenotazione]]
+- [[sicurezza-e-codici-errore]]
