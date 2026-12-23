@@ -7,7 +7,7 @@ import type { Contesto, Utente } from "../contesto";
 import { statoFinestraCheckin } from "../domain/regole";
 import { ErroreApplicativo } from "../errori";
 import { oraLocale } from "../tempo";
-import { trovaPrenotazione, type VistaPrenotazione } from "./prenotazioni";
+import { prenotazioneNonTrovata, trovaPrenotazione, type VistaPrenotazione } from "./prenotazioni";
 
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // senza caratteri ambigui (O/0, I/1)
 
@@ -47,9 +47,23 @@ export function eseguiCheckin(
   correlazione: string,
 ): VistaPrenotazione {
   const prenotazione = ctx.db
-    .prepare("SELECT id, aula_id, data, fascia, stato FROM prenotazioni WHERE id = ?")
-    .get(prenotazioneId) as { id: string; aula_id: number; data: string; fascia: string; stato: string } | undefined;
-  if (!prenotazione) throw new ErroreApplicativo(404, "PRENOTAZIONE_NON_TROVATA", "La prenotazione non esiste.");
+    .prepare("SELECT id, studente_id, aula_id, data, fascia, stato FROM prenotazioni WHERE id = ?")
+    .get(prenotazioneId) as
+    | { id: string; studente_id: number; aula_id: number; data: string; fascia: string; stato: string }
+    | undefined;
+  if (!prenotazione) throw prenotazioneNonTrovata();
+
+  // TS-01 / RS-03.2: controllo di proprietà prima di qualsiasi altro controllo, con risposta 404 identica (RS-09).
+  if (prenotazione.studente_id !== utente.id) {
+    registraAudit(ctx.db, {
+      tipo: "RISORSA_ALTRUI_RICHIESTA",
+      ssoSubject: utente.ssoSubject,
+      esito: "NEGATO",
+      correlazione,
+      dettaglio: { prenotazioneId },
+    });
+    throw prenotazioneNonTrovata();
+  }
 
   if (bloccatoFinoA(ctx, prenotazioneId) !== undefined) {
     throw new ErroreApplicativo(429, "CHECKIN_BLOCCATO", "Troppi codici errati: riprova tra qualche minuto.");
@@ -82,6 +96,6 @@ export function eseguiCheckin(
     throw new ErroreApplicativo(400, "CODICE_ERRATO", "Il codice inserito non è corretto.");
   }
 
-  ctx.db.prepare("UPDATE prenotazioni SET stato = 'PRESENTE' WHERE id = ?").run(prenotazioneId);
+  ctx.db.prepare("UPDATE prenotazioni SET stato = 'PRESENTE' WHERE id = ? AND studente_id = ?").run(prenotazioneId, utente.id);
   return trovaPrenotazione(ctx, prenotazioneId)!;
 }
